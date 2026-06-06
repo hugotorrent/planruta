@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplicación interactiva para crear diagramas de rutas nacionales con anotaciones, ciudades y conexiones.">
+    <title>RutaGraph — Editor de Diagramas de Rutas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- ========== HEADER ========== -->
+        <header class="header" id="appHeader">
+            <div class="header-left">
+                <div class="logo">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <circle cx="14" cy="14" r="12" stroke="#3b82f6" stroke-width="2.5" fill="none"/>
+                        <circle cx="14" cy="14" r="4" fill="#3b82f6"/>
+                        <line x1="14" y1="2" x2="14" y2="8" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="14" y1="20" x2="14" y2="26" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="2" y1="14" x2="8" y2="14" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="20" y1="14" x2="26" y2="14" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <h1>RutaGraph</h1>
+                </div>
+            </div>
+            <div class="header-center">
+                <button class="header-btn" id="btnNew" title="Nuevo proyecto (Ctrl+N)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="12" y1="18" x2="12" y2="12"/>
+                        <line x1="9" y1="15" x2="15" y2="15"/>
+                    </svg>
+                    <span>Nuevo</span>
+                </button>
+                <button class="header-btn" id="btnSave" title="Guardar (Ctrl+S)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    <span>Guardar</span>
+                </button>
+                <button class="header-btn" id="btnLoad" title="Cargar proyecto guardado">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span>Cargar</span>
+                </button>
+                <div class="header-divider"></div>
+                <button class="header-btn" id="btnExportPng" title="Exportar como PNG (Ctrl+E)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span>PNG</span>
+                </button>
+                <button class="header-btn" id="btnExportJson" title="Exportar proyecto como JSON">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>JSON</span>
+                </button>
+                <button class="header-btn" id="btnImportJson" title="Importar proyecto desde JSON">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <span>Importar</span>
+                </button>
+                <input type="file" id="importJsonInput" accept=".json" style="display:none">
+                <div class="header-divider"></div>
+                <button class="header-btn" id="btnLoadBg" title="Cargar mapa de fondo">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span>Fondo</span>
+                </button>
+                <input type="file" id="bgImageInput" accept="image/*" style="display:none">
+                <div class="header-divider"></div>
+                <button class="header-btn accent" id="btnEditLegend" title="Editar leyenda">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"/>
+                        <line x1="8" y1="12" x2="21" y2="12"/>
+                        <line x1="8" y1="18" x2="21" y2="18"/>
+                        <line x1="3" y1="6" x2="3.01" y2="6"/>
+                        <line x1="3" y1="12" x2="3.01" y2="12"/>
+                        <line x1="3" y1="18" x2="3.01" y2="18"/>
+                    </svg>
+                    <span>Leyenda</span>
+                </button>
+            </div>
+            <div class="header-right">
+                <button class="header-btn" id="btnUndo" title="Deshacer (Ctrl+Z)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1 4 1 10 7 10"/>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                    </svg>
+                </button>
+                <button class="header-btn" id="btnRedo" title="Rehacer (Ctrl+Y)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- ========== MAIN CONTENT ========== -->
+            <!-- ===== LEFT TOOLBAR ===== -->
+            <aside class="toolbar" id="toolbar">
+                <button class="tool-btn active" data-tool="select" title="Seleccionar (V)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
+                        <path d="M13 13l6 6"/>
+                    </svg>
+                    <span class="tool-label">Seleccionar</span>
+                </button>
+                <button class="tool-btn" data-tool="city" title="Agregar ciudad (C)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="10" r="4"/>
+                        <path d="M12 14v4"/>
+                        <path d="M8 18h8"/>
+                    </svg>
+                    <span class="tool-label">Ciudad</span>
+                </button>
+                <button class="tool-btn" data-tool="route" title="Dibujar ruta (R)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <circle cx="5" cy="12" r="2.5" fill="currentColor" stroke="none"/>
+                        <circle cx="19" cy="12" r="2.5" fill="currentColor" stroke="none"/>
+                        <line x1="7.5" y1="12" x2="16.5" y2="12" stroke-dasharray="none"/>
+                    </svg>
+                    <span class="tool-label">Ruta</span>
+                </button>
+                <button class="tool-btn" data-tool="label" title="Agregar etiqueta (L)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="4 7 4 4 20 4 20 7"/>
+                        <line x1="9" y1="20" x2="15" y2="20"/>
+                        <line x1="12" y1="4" x2="12" y2="20"/>
+                    </svg>
+                    <span class="tool-label">Etiqueta</span>
+                </button>
+                <button class="tool-btn" data-tool="annotation" title="Agregar anotación (A)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="3"/>
+                        <line x1="7" y1="8" x2="17" y2="8"/>
+                        <line x1="7" y1="12" x2="17" y2="12"/>
+                        <line x1="7" y1="16" x2="13" y2="16"/>
+                    </svg>
+                    <span class="tool-label">Anotación</span>
+                </button>
+                <button class="tool-btn" data-tool="connection" title="Agregar conexión (X)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="6" cy="12" r="3"/>
+                        <circle cx="18" cy="12" r="3"/>
+                        <path d="M9 12h6" stroke-dasharray="2 2"/>
+                    </svg>
+                    <span class="tool-label">Conexión</span>
+                </button>
+                <button class="tool-btn" data-tool="symbol" title="Símbolo (S)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    <span class="tool-label">Símbolo</span>
+                </button>
+                <div class="toolbar-divider"></div>
+                <button class="tool-btn danger" data-tool="erase" title="Borrar elemento (D)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        <line x1="10" y1="11" x2="10" y2="17"/>
+                        <line x1="14" y1="11" x2="14" y2="17"/>
+                    </svg>
+                    <span class="tool-label">Borrar</span>
+                </button>
+            </aside>
+
+            <!-- ===== CANVAS AREA ===== -->
+            <div class="canvas-container" id="canvasContainer">
+                <canvas id="mainCanvas"></canvas>
+                <!-- Coordinate display -->
+                <div class="coord-display" id="coordDisplay">X: 0 | Y: 0</div>
+                <!-- Zoom controls -->
+                <div class="zoom-controls" id="zoomControls">
+                    <button class="zoom-btn" id="btnZoomIn" title="Acercar (+)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                    </button>
+                    <span class="zoom-level" id="zoomLevel">100%</span>
+                    <button class="zoom-btn" id="btnZoomOut" title="Alejar (-)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                    </button>
+                    <button class="zoom-btn" id="btnZoomFit" title="Ajustar a pantalla">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                        </svg>
+                    </button>
+                </div>
+                <!-- Route creation hint -->
+                <div class="hint-bar" id="hintBar"></div>
+            </div>
+
+            <!-- ===== RIGHT PROPERTIES PANEL ===== -->
+            <aside class="properties-panel" id="propertiesPanel">
+                <div class="panel-header">
+                    <h2>Propiedades</h2>
+                    <button class="panel-toggle" id="btnTogglePanel" title="Ocultar panel">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15 18 9 12 15 6"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="panel-body" id="panelBody">
+                    <div class="no-selection" id="noSelection">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+                            <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
+                        </svg>
+                        <p>Seleccioná un elemento para editar sus propiedades</p>
+                    </div>
+
+                    <!-- City properties -->
+                    <div class="prop-section" id="cityProps" style="display:none">
+                        <h3 class="prop-section-title">Ciudad</h3>
+                        <div class="prop-group">
+                            <label class="prop-label" for="cityName">Nombre</label>
+                            <input type="text" class="prop-input" id="cityName" placeholder="Nombre de la ciudad">
+                        </div>
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label class="prop-label" for="cityRadius">Radio</label>
+                                <input type="number" class="prop-input" id="cityRadius" min="4" max="30" value="8">
+                            </div>
+                            <div class="prop-group">
+                                <label class="prop-label" for="cityFontSize">Fuente</label>
+                                <input type="number" class="prop-input" id="cityFontSize" min="8" max="32" value="14">
+                            </div>
+                        </div>
+                        <div class="prop-group">
+                            <label class="prop-label" for="cityColor">Color</label>
+                            <input type="color" class="prop-color" id="cityColor" value="#1a365d">
+                        </div>
+                        <div class="prop-group">
+                            <label class="prop-label">
+                                <input type="checkbox" id="cityIsCapital"> Capital de provincia
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Route properties -->
+                    <div class="prop-section" id="routeProps" style="display:none">
+                        <h3 class="prop-section-title">Ruta</h3>
+                        <div class="prop-group">
+                            <label class="prop-label" for="routeNumber">Número de ruta</label>
+                            <input type="text" class="prop-input" id="routeNumber" placeholder="Ej: 20">
+                        </div>
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label class="prop-label" for="routeLineWidth">Grosor</label>
+                                <input type="number" class="prop-input" id="routeLineWidth" min="1" max="12" value="4">
+                            </div>
+                            <div class="prop-group">
+                                <label class="prop-label" for="routeLineStyle">Estilo</label>
+                                <select class="prop-select" id="routeLineStyle">
+                                    <option value="solid">Sólido</option>
+                                    <option value="dashed">Guiones</option>
+                                    <option value="dotted">Puntos</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label class="prop-label" for="routeColor">Color</label>
+                                <input type="color" class="prop-color" id="routeColor" value="#1a365d">
+                            </div>
+                            <div class="prop-group">
+                                <label class="prop-label" for="routeArrow">Flecha</label>
+                                <select class="prop-select" id="routeArrow">
+                                    <option value="none">Ninguna</option>
+                                    <option value="end">Al final</option>
+                                    <option value="start">Al inicio</option>
+                                    <option value="both">Ambas</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Label properties -->
+                    <div class="prop-section" id="labelProps" style="display:none">
+                        <h3 class="prop-section-title">Etiqueta</h3>
+                        <div class="prop-group">
+                            <label class="prop-label" for="labelText">Texto</label>
+                            <input type="text" class="prop-input" id="labelText" placeholder="Texto de la etiqueta">
+                        </div>
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label class="prop-label" for="labelFontSize">Tamaño</label>
+                                <input type="number" class="prop-input" id="labelFontSize" min="8" max="48" value="16">
+                            </div>
+                            <div class="prop-group">
+                                <label class="prop-label" for="labelFontWeight">Peso</label>
+                                <select class="prop-select" id="labelFontWeight">
+                                    <option value="400">Normal</option>
+                                    <option value="600">Semi-bold</option>
+                                    <option value="700">Bold</option>
+                                    <option value="800">Extra-bold</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="prop-group">
+                            <label class="prop-label" for="labelType">Tipo</label>
+                            <select class="prop-select" id="labelType">
+                                <option value="province">Provincia</option>
+                                <option value="direction">Dirección</option>
+                                <option value="connection">Conexión</option>
+                                <option value="custom">Personalizado</option>
+                            </select>
+                        </div>
+                        <div class="prop-group">
+                            <label class="prop-label" for="labelColor">Color</label>
+                            <input type="color" class="prop-color" id="labelColor" value="#64748b">
+                        </div>
+                        <div class="prop-group">
+                            <label class="prop-label" for="labelRotation">Rotación (°)</label>
+                            <input type="number" class="prop-input" id="labelRotation" min="-180" max="180" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Annotation properties -->
+                    <div class="prop-section" id="annotationProps" style="display:none">
+                        <h3 class="prop-section-title">Anotación</h3>
+                        <div class="prop-group">
+                            <label class="prop-label" for="annotTitle">Título</label>
+                            <input type="text" class="prop-input" id="annotTitle" placeholder="Título">
+                        </div>
+                        <div class="prop-group">
+                            <label class="prop-label" for="annotDesc">Descripción</label>
+                            <textarea class="prop-input prop-textarea" id="annotDesc" rows="3" placeholder="Descripción..."></textarea>
+                        </div>
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label class="prop-label" for="annotWidth">Ancho</label>
+                                <input type="number" class="prop-input" id="annotWidth" min="100" max="500" value="220">
+                            </div>
+                            <div class="prop-group">
+                                <label class="prop-label" for="annotHeight">Alto</label>
+                                <input type="number" class="prop-input" id="annotHeight" min="60" max="400" value="120">
+                            </div>
+                        </div>
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label class="prop-label" for="annotBgColor">Fondo</label>
+                                <input type="color" class="prop-color" id="annotBgColor" value="#ffffff">
+                            </div>
+                            <div class="prop-group">
+                                <label class="prop-label" for="annotBorderColor">Borde</label>
+                                <input type="color" class="prop-color" id="annotBorderColor" value="#1a365d">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Connection label properties -->
+                    <div class="prop-section" id="connectionProps" style="display:none">
+                        <h3 class="prop-section-title">Conexión</h3>
+                        <div class="prop-group">
+                            <label class="prop-label" for="connText">Texto</label>
+                            <input type="text" class="prop-input" id="connText" placeholder="CONEXIÓN CON RN...">
+                        </div>
+                        <div class="prop-group">
+                            <label class="prop-label" for="connFontSize">Tamaño</label>
+                            <input type="number" class="prop-input" id="connFontSize" min="8" max="24" value="10">
+                        </div>
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label class="prop-label" for="connBgColor">Fondo</label>
+                                <input type="color" class="prop-color" id="connBgColor" value="#f0f4f8">
+                            </div>
+                            <div class="prop-group">
+                                <label class="prop-label" for="connTextColor">Texto</label>
+                                <input type="color" class="prop-color" id="connTextColor" value="#1a365d">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Symbol properties -->
+                    <div class="prop-section" id="symbolProps" style="display:none">
+                        <h3 class="prop-section-title">Símbolo</h3>
+                        <div class="prop-group">
+                            <label class="prop-label" for="symbolType">Tipo de Símbolo</label>
+                            <select class="prop-select" id="symbolType">
+                                <option value="shield">Cartel de Ruta</option>
+                                <option value="port">Puerto</option>
+                                <option value="airport">Aeropuerto</option>
+                                <option value="north">Norte</option>
+                            </select>
+                        </div>
+                        <div class="prop-group" id="symbolTextGroup">
+                            <label class="prop-label" for="symbolText">Texto / Número</label>
+                            <input type="text" class="prop-input" id="symbolText" placeholder="Ej: RN 40">
+                        </div>
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label class="prop-label" for="symbolScale">Tamaño</label>
+                                <input type="number" class="prop-input" id="symbolScale" min="10" max="100" value="20">
+                            </div>
+                            <div class="prop-group">
+                                <label class="prop-label" for="symbolColor">Color</label>
+                                <input type="color" class="prop-color" id="symbolColor" value="#1a365d">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+
+        <!-- ========== STATUS BAR ========== -->
+        <footer class="status-bar" id="statusBar">
+            <span class="status-left" id="statusMessage">Listo — Seleccioná una herramienta para comenzar</span>
+            <span class="status-right">
+                <span id="elementCount">0 elementos</span>
+                <span class="status-divider">|</span>
+                <span id="canvasSize">0 × 0</span>
+            </span>
+        </footer>
+    </div>
+
+    <!-- ========== LEGEND EDITOR MODAL ========== -->
+    <div class="modal-overlay" id="legendModal" style="display:none">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Editar Leyenda</h2>
+                <button class="modal-close" id="btnCloseLegendModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="legend-editor" id="legendEditor">
+                    <!-- Legend items will be added here dynamically -->
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btnAddLegendItem">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Agregar ítem
+                </button>
+            </div>
+            <div class="modal-footer">
+                <div class="prop-group" style="margin-bottom: 0;">
+                    <label class="prop-label">
+                        <input type="checkbox" id="legendVisible" checked> Mostrar leyenda en el canvas
+                    </label>
+                </div>
+                <div>
+                    <button class="btn btn-secondary" id="btnCancelLegend">Cancelar</button>
+                    <button class="btn btn-primary" id="btnSaveLegend">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== CONFIRM MODAL ========== -->
+    <div class="modal-overlay" id="confirmModal" style="display:none">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2 id="confirmTitle">Confirmar</h2>
+                <button class="modal-close" id="btnCloseConfirm">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">¿Estás seguro?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btnConfirmCancel">Cancelar</button>
+                <button class="btn btn-danger" id="btnConfirmOk">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== CONTEXT MENU ========== -->
+    <div class="context-menu" id="contextMenu" style="display:none">
+        <div class="context-menu-item" data-action="edit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Editar
+        </div>
+        <div class="context-menu-item" data-action="duplicate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Duplicar
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item danger" data-action="delete">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            Eliminar
+        </div>
+        <div class="context-menu-divider" id="ctxCanvasDivider" style="display:none"></div>
+        <div class="context-menu-item" data-action="addCityHere" id="ctxAddCity" style="display:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="10" r="4"/>
+                <path d="M12 14v4"/>
+                <path d="M8 18h8"/>
+            </svg>
+            Agregar ciudad aquí
+        </div>
+        <div class="context-menu-item" data-action="addLabelHere" id="ctxAddLabel" style="display:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="4 7 4 4 20 4 20 7"/>
+                <line x1="9" y1="20" x2="15" y2="20"/>
+                <line x1="12" y1="4" x2="12" y2="20"/>
+            </svg>
+            Agregar etiqueta aquí
+        </div>
+    </div>
+
+    <!-- ========== TOAST NOTIFICATION ========== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
